@@ -5,23 +5,20 @@ namespace App\Services;
 use App\Contracts\BookingWebhook;
 use App\Http\Resources\BookingResource;
 use App\Models\Booking;
-use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\Factory as Http;
 
 /** POST JSON на внешний URL с HMAC-подписью тела в заголовке X-Signature. */
 final class HttpBookingWebhook implements BookingWebhook
 {
-    /** Адрес и секрет — из config/booking.php. */
-    public function __construct(
-        private readonly Http $http,
-        #[Config('booking.webhook.url')] private readonly ?string $url,
-        #[Config('booking.webhook.secret')] private readonly string $secret,
-    ) {}
+    /** HTTP-клиент Laravel приходит из контейнера. */
+    public function __construct(private readonly Http $http) {}
 
     /** {@inheritDoc} */
     public function send(string $event, Booking $booking): void
     {
-        if (! $this->url) {
+        $url = config('booking.webhook.url');
+
+        if (! $url) {
             return;
         }
 
@@ -34,10 +31,10 @@ final class HttpBookingWebhook implements BookingWebhook
         ], JSON_UNESCAPED_UNICODE);
 
         $this->http
-            ->withHeaders(['X-Signature' => self::sign($body, $this->secret)])
+            ->withHeaders(['X-Signature' => self::sign($body, (string) config('booking.webhook.secret'))])
             ->withBody($body, 'application/json')
             ->timeout(5)
-            ->post($this->url)
+            ->post($url)
             ->throw(); // ошибка → исключение → очередь повторит задачу
     }
 

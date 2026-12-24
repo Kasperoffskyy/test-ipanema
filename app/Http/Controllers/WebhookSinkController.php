@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\WebhookCall;
 use App\Services\HttpBookingWebhook;
-use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -13,9 +12,9 @@ use Illuminate\View\View;
 class WebhookSinkController extends Controller
 {
     /** Принимает webhook и сохраняет его вместе с результатом проверки подписи. */
-    public function store(Request $request, #[Config('booking.webhook.secret')] string $secret): JsonResponse
+    public function store(Request $request): JsonResponse
     {
-        $expected = HttpBookingWebhook::sign($request->getContent(), $secret);
+        $expected = HttpBookingWebhook::sign($request->getContent(), config('booking.webhook.secret'));
 
         WebhookCall::create([
             'event' => (string) $request->input('event', 'unknown'),

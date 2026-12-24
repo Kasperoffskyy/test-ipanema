@@ -7,22 +7,16 @@ use App\Data\Slot;
 use App\Models\Schedule;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonPeriod;
-use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Collection;
 
 /** Слоты по 60 минут из недельного графика (рабочие дни + часы). */
 final class WeeklySlotProvider implements SlotProvider
 {
-    /** Горизонт записи в днях — из config/booking.php. */
-    public function __construct(
-        #[Config('booking.days_ahead')] private readonly int $daysAhead,
-    ) {}
-
     /** {@inheritDoc} */
     public function upcoming(Schedule $schedule): Collection
     {
         $today = CarbonImmutable::today();
-        $until = $today->addDays($this->daysAhead)->endOfDay();
+        $until = $this->lastDay();
         $taken = $this->takenSeats($schedule, now(), $until);
 
         return collect(CarbonPeriod::create($today, '1 day', $until))
@@ -40,7 +34,7 @@ final class WeeklySlotProvider implements SlotProvider
     public function find(Schedule $schedule, CarbonImmutable $startsAt): ?Slot
     {
         $inRange = $startsAt->isFuture()
-            && $startsAt->lte(CarbonImmutable::today()->addDays($this->daysAhead)->endOfDay());
+            && $startsAt->lte($this->lastDay());
 
         $exists = $inRange && $this->startTimesOn($schedule, $startsAt->startOfDay())
             ->contains(fn (CarbonImmutable $time) => $time->eq($startsAt));
@@ -52,6 +46,12 @@ final class WeeklySlotProvider implements SlotProvider
         $taken = $schedule->bookings()->active()->where('starts_at', $startsAt)->count();
 
         return new Slot($startsAt, $schedule->seats(), $taken);
+    }
+
+    /** Последний момент, на который можно записаться (горизонт — config/booking.php). */
+    private function lastDay(): CarbonImmutable
+    {
+        return CarbonImmutable::today()->addDays((int) config('booking.days_ahead'))->endOfDay();
     }
 
     /** @return Collection<int, CarbonImmutable> */

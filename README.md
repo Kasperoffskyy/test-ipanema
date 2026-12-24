@@ -1,58 +1,87 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Онлайн-запись — прототип
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Сервис онлайн-записи для сервисного бизнеса: администратор регистрируется по телефону, настраивает рабочие дни и формат записи и получает ссылку. По ссылке клиенты сами записываются на свободное время.
 
-## About Laravel
+**Тестовый стенд:** https://test-ipanema.vavellit.com
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Тестовые учётки
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Код подтверждения у всех номеров — **0000**.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Роль | Телефон | Что есть |
+|---|---|---|
+| Администратор, групповой формат (до 5 человек) | `77000000001` | Студия йоги, пн–сб 10:00–20:00, ссылка [/c/demo-yoga](https://test-ipanema.vavellit.com/c/demo-yoga) |
+| Администратор, индивидуальный формат | `77000000002` | Барбершоп, пн–пт 09:00–18:00, ссылка [/c/demo-barber](https://test-ipanema.vavellit.com/c/demo-barber) |
+| Клиент | `77000000003` | По одной записи к обоим администраторам |
 
-## Learning Laravel
+Можно и зарегистрироваться самому: «Регистрация» → любой номер → код 0000.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Запуск
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Нужен только Docker (Docker Desktop или Docker Engine с compose).
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```sh
+git clone https://github.com/Kasperoffskyy/test-ipanema.git
+cd test-ipanema
+./start.sh
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Откройте http://localhost:8000. Первый старт MySQL занимает до минуты.
 
-## Contributing
+`start.sh` при первом запуске создаёт `.env` из `.env.example` со случайными ключом приложения, паролями БД и секретом webhook-а, затем выполняет `docker compose up -d --build`. При старте контейнер сам применяет миграции и загружает демо-данные (`SEED_DEMO=true`; сид не затирает ручные правки).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Без `start.sh`, например в PowerShell: скопируйте `.env.example` в `.env`, впишите в `APP_KEY` любой ключ вида `base64:<32 случайных байта в base64>` и выполните `docker compose up -d --build`.
 
-## Code of Conduct
+Порт меняется в `.env` (`APP_PORT`). Остановка — `docker compose down`, полный сброс с базой — `docker compose down -v`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Тесты
 
-## Security Vulnerabilities
+```sh
+INSTALL_DEV=true docker compose build app
+docker compose run --rm --no-deps app php artisan test
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Тесты идут на SQLite в памяти и не трогают MySQL.
 
-## License
+## Что внутри
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**Стек:** PHP 8.5, Laravel 13, MySQL 8.4, Redis 7 (кэш, сессии, очередь), Blade + Vue 3 (Vite), Pico CSS.
+
+**Контейнеры** (`docker-compose.yml`): `app` (php-fpm), `queue` (воркер очереди), `web` (nginx), `mysql`, `redis`. MySQL и Redis работают во внутренней сети без выхода наружу. Наружу открыт только `web` на `127.0.0.1`.
+
+### Функции из ТЗ
+
+| Требование | Где |
+|---|---|
+| Регистрация администратора (имя, фамилия, телефон, бизнес), вход по телефону и коду 0000 | `AuthController`, `RegisterRequest`, `LoginRequest`, `PhoneCodeRequest` |
+| Рабочие дни, часы, формат (индивидуальный / групповой с лимитом), слот 60 минут | `ScheduleController`, `ScheduleManager` → `ScheduleService` |
+| Уникальная ссылка на календарь | `schedules.slug`, маршрут `/c/{slug}` |
+| Клиент видит расписание, выбирает дату и время, записывается с подтверждением телефона | `CalendarController`, `SlotProvider` → `WeeklySlotProvider`, Vue `SlotPicker` |
+| Лимит участников не превышается | `BookingService::book` — транзакция и блокировка строки расписания (`SELECT … FOR UPDATE`) |
+| Кабинет клиента: записи ко всем администраторам, отмена, место освобождается | `BookingController`, `BookingPolicy` |
+| Webhook во внешнюю систему | события `BookingCreated` / `BookingCancelled` → очередь Redis → `BookingWebhook` → `HttpBookingWebhook` (HMAC-подпись) |
+| Имитация внешней системы | `POST /webhook-sink`, журнал на [/webhooks](https://test-ipanema.vavellit.com/webhooks) |
+
+### Устройство кода
+
+- **Интерфейсы** в `app/Contracts`: `PhoneVerifier`, `SlotProvider`, `BookingManager`, `ScheduleManager`, `BookingWebhook`, `BookingEvent`. Контроллеры и сервисы зависят только от них. Привязки к реализациям собраны в одном месте — `AppServiceProvider::$singletons`. Например, чтобы вместо тестового кода 0000 подключить настоящий SMS-шлюз, достаточно новой реализации `PhoneVerifier` и одной строки в провайдере.
+- **Eloquent и связи:** `User` → `schedule` / `bookings`, `Schedule` → `owner` / `workingDays` / `bookings`, `Booking` → `schedule` / `client`. Скоупы `active()` и `upcoming()`, касты в enum и даты.
+- **Загрузка связей:** списки грузятся жадно (`with('schedule.owner')`, `with('client')`), в webhook-е связи догружаются через `loadMissing`. Вне продакшена включён `Model::preventLazyLoading()`, поэтому случайный N+1 сразу падает с ошибкой.
+- **Индексы:** `users.phone` unique; `schedules.user_id` и `schedules.slug` unique; `working_days (schedule_id, weekday)` unique; `bookings (schedule_id, starts_at, cancelled_at)` — для подсчёта мест в слоте; `bookings (user_id, starts_at)` — для кабинета клиента.
+- **Отмена** — это `cancelled_at`, а не удаление: история остаётся, а свободные места считаются только по активным записям.
+- **Vue внутри Blade:** страницы рендерит Blade, интерактивные части — Vue-компоненты (`resources/js/components`). Они монтируются через `<x-vue name="…" :props="…">`. Остальной DOM Vue не компилирует, поэтому пользовательский текст не может стать шаблоном.
+
+### Тесты
+
+`tests/Feature` (26 тестов): регистрация и вход, настройка расписания, генерация слотов, запись гостя и вошедшего клиента, лимит мест в индивидуальном и групповом формате, повторная запись, время вне расписания, кабинет с записями к разным администраторам, отмена и освобождение места, запрет отмены чужой записи, отправка webhook-а с подписью, приём webhook-а заглушкой.
+
+## Что можно доделать
+
+- Настоящая отправка SMS (новая реализация `PhoneVerifier`) и ограничение попыток ввода кода.
+- Перерывы внутри рабочего дня, исключения (праздники, отпуск), часовые пояса администраторов.
+- Уведомления клиенту и администратору о записи и отмене.
+
+## ИИ и время
+
+- Инструменты: Claude Code (модель Claude Opus 5.5) — код, тесты, Docker, выкат на стенд. Постановка, ревью решений и правки по ходу — вручную.
+- Затраченное время: _заполнить_.
