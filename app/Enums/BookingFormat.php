@@ -8,7 +8,11 @@ enum BookingFormat: string
     case Individual = 'individual';
     case Group = 'group';
 
-    /** Название формата для интерфейса. */
+    /**
+     * Название формата для интерфейса.
+     *
+     * @return string
+     */
     public function label(): string
     {
         return match ($this) {

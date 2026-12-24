@@ -19,7 +19,11 @@ class BookingTest extends TestCase
 {
     private const SLOT = '2027-01-05 10:00';
 
-    /** Подготовка: события записи перехватываются, webhook в этих тестах не нужен. */
+    /**
+     * Подготовка: события записи перехватываются, webhook в этих тестах не нужен.
+     *
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -27,7 +31,11 @@ class BookingTest extends TestCase
         Event::fake([BookingCreated::class, BookingCancelled::class]);
     }
 
-    /** Публичная страница показывает расписание администратора. */
+    /**
+     * Публичная страница показывает расписание администратора.
+     *
+     * @return void
+     */
     public function test_public_calendar_shows_slots(): void
     {
         $schedule = Schedule::factory()->everyDay()->create();
@@ -38,7 +46,11 @@ class BookingTest extends TestCase
             ->assertSee('2027-01-05 10:00');
     }
 
-    /** Гость записывается с именем, телефоном и кодом: создаётся клиент, он входит. */
+    /**
+     * Гость записывается с именем, телефоном и кодом: создаётся клиент, он входит.
+     *
+     * @return void
+     */
     public function test_guest_books_and_becomes_client(): void
     {
         $schedule = Schedule::factory()->everyDay()->create();
@@ -61,7 +73,11 @@ class BookingTest extends TestCase
         Event::assertDispatched(BookingCreated::class);
     }
 
-    /** Гость с неверным кодом не записывается. */
+    /**
+     * Гость с неверным кодом не записывается.
+     *
+     * @return void
+     */
     public function test_guest_needs_valid_code(): void
     {
         $schedule = Schedule::factory()->everyDay()->create();
@@ -74,7 +90,11 @@ class BookingTest extends TestCase
         $this->assertDatabaseCount('bookings', 0);
     }
 
-    /** Индивидуальный формат: второй клиент на то же время не попадает. */
+    /**
+     * Индивидуальный формат: второй клиент на то же время не попадает.
+     *
+     * @return void
+     */
     public function test_individual_slot_takes_one_client(): void
     {
         $schedule = Schedule::factory()->everyDay()->create();
@@ -90,7 +110,11 @@ class BookingTest extends TestCase
         $this->assertSame(1, $schedule->bookings()->count());
     }
 
-    /** Групповой формат: ровно capacity участников, дальше — отказ. */
+    /**
+     * Групповой формат: ровно capacity участников, дальше — отказ.
+     *
+     * @return void
+     */
     public function test_group_slot_never_exceeds_capacity(): void
     {
         $schedule = Schedule::factory()->group(3)->everyDay()->create();
@@ -110,7 +134,11 @@ class BookingTest extends TestCase
         }
     }
 
-    /** Один клиент не может занять два места в одном слоте. */
+    /**
+     * Один клиент не может занять два места в одном слоте.
+     *
+     * @return void
+     */
     public function test_client_cannot_book_same_slot_twice(): void
     {
         $schedule = Schedule::factory()->group(5)->everyDay()->create();
@@ -123,7 +151,11 @@ class BookingTest extends TestCase
         $this->assertSame(1, $schedule->bookings()->count());
     }
 
-    /** Время вне расписания или в прошлом отклоняется. */
+    /**
+     * Время вне расписания или в прошлом отклоняется.
+     *
+     * @return void
+     */
     public function test_cannot_book_time_outside_schedule(): void
     {
         $schedule = Schedule::factory()->everyDay('09:00', '18:00')->create();
@@ -137,7 +169,11 @@ class BookingTest extends TestCase
         $this->assertDatabaseCount('bookings', 0);
     }
 
-    /** Кабинет клиента показывает записи к разным администраторам. */
+    /**
+     * Кабинет клиента показывает записи к разным администраторам.
+     *
+     * @return void
+     */
     public function test_client_sees_bookings_to_different_admins(): void
     {
         $client = User::factory()->create();
@@ -154,7 +190,11 @@ class BookingTest extends TestCase
             ->assertSee('Барбер');
     }
 
-    /** Отмена освобождает место: в индивидуальный слот снова можно записаться. */
+    /**
+     * Отмена освобождает место: в индивидуальный слот снова можно записаться.
+     *
+     * @return void
+     */
     public function test_cancel_frees_the_seat(): void
     {
         $schedule = Schedule::factory()->everyDay()->create();
@@ -173,7 +213,11 @@ class BookingTest extends TestCase
         $this->assertSame(1, $schedule->bookings()->active()->count());
     }
 
-    /** Чужую запись отменить нельзя. */
+    /**
+     * Чужую запись отменить нельзя.
+     *
+     * @return void
+     */
     public function test_cannot_cancel_someone_elses_booking(): void
     {
         $schedule = Schedule::factory()->everyDay()->create();
@@ -187,7 +231,11 @@ class BookingTest extends TestCase
         $this->assertNull($booking->fresh()->cancelled_at);
     }
 
-    /** Администратор видит, кто к нему записан. */
+    /**
+     * Администратор видит, кто к нему записан.
+     *
+     * @return void
+     */
     public function test_admin_sees_clients_of_his_schedule(): void
     {
         $schedule = Schedule::factory()->group(5)->everyDay()->create();

@@ -12,7 +12,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['user_id', 'starts_at', 'cancelled_at'])]
 class Booking extends Model
 {
-    /** Приведение типов атрибутов. */
+    /**
+     * Приведение типов атрибутов.
+     *
+     * @return array
+     */
     protected function casts(): array
     {
         return [
@@ -21,33 +25,55 @@ class Booking extends Model
         ];
     }
 
-    /** Расписание (администратор), к которому запись. */
+    /**
+     * Расписание (администратор), к которому запись.
+     *
+     * @return BelongsTo
+     */
     public function schedule(): BelongsTo
     {
         return $this->belongsTo(Schedule::class);
     }
 
-    /** Клиент, который записался. */
+    /**
+     * Клиент, который записался.
+     *
+     * @return BelongsTo
+     */
     public function client(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    /** Не отменённые записи — только они занимают место. */
+    /**
+     * Не отменённые записи — только они занимают место.
+     *
+     * @param  Builder  $query  построитель запроса
+     * @return void
+     */
     #[Scope]
     protected function active(Builder $query): void
     {
         $query->whereNull('cancelled_at');
     }
 
-    /** Записи, которые ещё не начались. */
+    /**
+     * Записи, которые ещё не начались.
+     *
+     * @param  Builder  $query  построитель запроса
+     * @return void
+     */
     #[Scope]
     protected function upcoming(Builder $query): void
     {
         $query->where('starts_at', '>=', now());
     }
 
-    /** Можно ли отменить: не отменена и ещё не началась. */
+    /**
+     * Можно ли отменить: не отменена и ещё не началась.
+     *
+     * @return bool
+     */
     public function isCancellable(): bool
     {
         return $this->cancelled_at === null && $this->starts_at->isFuture();

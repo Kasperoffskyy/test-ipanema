@@ -16,10 +16,21 @@ use Illuminate\Validation\ValidationException;
 /** Запись клиентов с защитой от превышения мест и отмена записей. */
 final class BookingService implements BookingManager
 {
-    /** Слоты берутся через интерфейс SlotProvider. */
+    /**
+     * Слоты берутся через интерфейс SlotProvider.
+     *
+     * @param  SlotProvider  $slots  источник слотов
+     */
     public function __construct(private readonly SlotProvider $slots) {}
 
-    /** {@inheritDoc} */
+    /**
+     * Записывает клиента на слот; не даёт превысить число мест.
+     *
+     * @param  Schedule  $schedule  расписание администратора
+     * @param  User  $client  клиент
+     * @param  CarbonImmutable  $startsAt  время начала слота
+     * @return Booking
+     */
     public function book(Schedule $schedule, User $client, CarbonImmutable $startsAt): Booking
     {
         return DB::transaction(function () use ($schedule, $client, $startsAt) {
@@ -56,7 +67,12 @@ final class BookingService implements BookingManager
         });
     }
 
-    /** После отмены запись перестаёт считаться в слоте — место освобождается. */
+    /**
+     * После отмены запись перестаёт считаться в слоте — место освобождается.
+     *
+     * @param  Booking  $booking  запись
+     * @return void
+     */
     public function cancel(Booking $booking): void
     {
         if (! $booking->isCancellable()) {

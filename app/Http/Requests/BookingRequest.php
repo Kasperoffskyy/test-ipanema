@@ -7,13 +7,21 @@ use Carbon\CarbonImmutable;
 /** Запись по публичной ссылке: гость подтверждает телефон, вошедший — просто выбирает время. */
 class BookingRequest extends PhoneCodeRequest
 {
-    /** Код нужен только гостю: вошедший клиент уже подтверждён. */
+    /**
+     * Код нужен только гостю: вошедший клиент уже подтверждён.
+     *
+     * @return bool
+     */
     protected function needsPhoneCode(): bool
     {
         return $this->user() === null;
     }
 
-    /** Правила валидации. */
+    /**
+     * Правила валидации.
+     *
+     * @return array
+     */
     public function rules(): array
     {
         return [
@@ -23,13 +31,21 @@ class BookingRequest extends PhoneCodeRequest
         ];
     }
 
-    /** Сообщения об ошибках. */
+    /**
+     * Сообщения об ошибках.
+     *
+     * @return array
+     */
     public function messages(): array
     {
         return ['starts_at.required' => 'Выберите время.'];
     }
 
-    /** Выбранное время начала слота. */
+    /**
+     * Выбранное время начала слота.
+     *
+     * @return CarbonImmutable
+     */
     public function startsAt(): CarbonImmutable
     {
         return CarbonImmutable::createFromFormat('Y-m-d H:i', $this->input('starts_at'))->startOfMinute();

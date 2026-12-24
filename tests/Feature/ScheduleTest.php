@@ -12,7 +12,11 @@ use Tests\TestCase;
  */
 class ScheduleTest extends TestCase
 {
-    /** Сохранение создаёт расписание, рабочие дни и уникальную ссылку. */
+    /**
+     * Сохранение создаёт расписание, рабочие дни и уникальную ссылку.
+     *
+     * @return void
+     */
     public function test_admin_creates_group_schedule(): void
     {
         $admin = User::factory()->create();
@@ -39,7 +43,11 @@ class ScheduleTest extends TestCase
             ->assertSee(route('calendar.show', $schedule), false);
     }
 
-    /** У индивидуального формата всегда одно место, повторное сохранение заменяет дни. */
+    /**
+     * У индивидуального формата всегда одно место, повторное сохранение заменяет дни.
+     *
+     * @return void
+     */
     public function test_individual_format_has_one_seat_and_update_replaces_days(): void
     {
         $admin = User::factory()->create();
@@ -60,7 +68,11 @@ class ScheduleTest extends TestCase
         $this->assertDatabaseCount('schedules', 1);
     }
 
-    /** Рабочее время короче часа и пустой список дней не принимаются. */
+    /**
+     * Рабочее время короче часа и пустой список дней не принимаются.
+     *
+     * @return void
+     */
     public function test_validation(): void
     {
         $admin = User::factory()->create();

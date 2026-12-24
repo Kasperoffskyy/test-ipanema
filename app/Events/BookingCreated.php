@@ -13,10 +13,18 @@ final class BookingCreated implements BookingEvent, ShouldDispatchAfterCommit
 {
     use Dispatchable, SerializesModels;
 
-    /** Создаёт событие по новой записи. */
+    /**
+     * Создаёт событие по новой записи.
+     *
+     * @param  Booking  $booking  запись
+     */
     public function __construct(public Booking $booking) {}
 
-    /** {@inheritDoc} */
+    /**
+     * Имя события во внешней системе.
+     *
+     * @return string
+     */
     public function name(): string
     {
         return 'booking.created';

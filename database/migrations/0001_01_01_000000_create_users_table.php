@@ -7,7 +7,11 @@ use Illuminate\Support\Facades\Schema;
 /** Миграция схемы. */
 return new class extends Migration
 {
-    /** Создаёт таблицы. */
+    /**
+     * Создаёт таблицы.
+     *
+     * @return void
+     */
     public function up(): void
     {
         // Один пользователь может быть и администратором (есть расписание), и клиентом (есть записи).
@@ -31,7 +35,11 @@ return new class extends Migration
         });
     }
 
-    /** Удаляет таблицы. */
+    /**
+     * Удаляет таблицы.
+     *
+     * @return void
+     */
     public function down(): void
     {
         Schema::dropIfExists('sessions');

@@ -21,6 +21,11 @@ class DemoSeeder extends Seeder
 {
     /**
      * Создаёт двух администраторов (групповой и индивидуальный формат) и клиента с записями к обоим.
+     *
+     * @param  ScheduleManager  $schedules  сервис расписаний
+     * @param  SlotProvider  $slots  источник слотов
+     * @param  BookingManager  $bookings  сервис записей
+     * @return void
      */
     public function run(ScheduleManager $schedules, SlotProvider $slots, BookingManager $bookings): void
     {
@@ -49,7 +54,18 @@ class DemoSeeder extends Seeder
     /**
      * Администратор с расписанием на постоянной ссылке /c/{slug}.
      *
+     * @param  ScheduleManager  $schedules  сервис расписаний
+     * @param  string  $phone  телефон (цифры)
+     * @param  string  $firstName  имя
+     * @param  string  $lastName  фамилия
+     * @param  string  $business  название бизнеса
+     * @param  string  $slug  постоянная ссылка
+     * @param  BookingFormat  $format  формат записи
+     * @param  int  $capacity  максимум участников
      * @param  list<int>  $weekdays  рабочие дни ISO (1 — понедельник)
+     * @param  string  $from  начало периода
+     * @param  string  $to  конец рабочего дня
+     * @return Schedule
      */
     private function admin(
         ScheduleManager $schedules,

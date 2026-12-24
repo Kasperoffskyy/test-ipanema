@@ -12,7 +12,12 @@ use Illuminate\View\View;
 /** Кабинет администратора: настройка расписания и записи к нему. */
 class ScheduleController extends Controller
 {
-    /** Форма расписания, ссылка для клиентов и ближайшие записи по слотам. */
+    /**
+     * Форма расписания, ссылка для клиентов и ближайшие записи по слотам.
+     *
+     * @param  Request  $request  HTTP-запрос
+     * @return View
+     */
     public function edit(Request $request): View
     {
         $schedule = $request->user()->schedule()->with('workingDays')->first();
@@ -30,7 +35,13 @@ class ScheduleController extends Controller
         return view('schedule.edit', compact('schedule', 'bookings'));
     }
 
-    /** Сохраняет формат, вместимость и рабочие дни. */
+    /**
+     * Сохраняет формат, вместимость и рабочие дни.
+     *
+     * @param  ScheduleRequest  $request  HTTP-запрос
+     * @param  ScheduleManager  $schedules  сервис расписаний
+     * @return RedirectResponse
+     */
     public function update(ScheduleRequest $request, ScheduleManager $schedules): RedirectResponse
     {
         $schedules->save($request->user(), $request->bookingFormat(), $request->capacity(), $request->workingDays());

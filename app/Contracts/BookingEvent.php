@@ -9,6 +9,10 @@ interface BookingEvent
 {
     public Booking $booking { get; }
 
-    /** Имя события во внешней системе, например booking.created. */
+    /**
+     * Имя события во внешней системе, например booking.created.
+     *
+     * @return string
+     */
     public function name(): string;
 }

@@ -17,6 +17,7 @@ class BookingResource extends JsonResource
     /**
      * Данные записи для внешней системы.
      *
+     * @param  Request  $request  HTTP-запрос
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array

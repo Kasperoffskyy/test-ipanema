@@ -30,7 +30,11 @@ class AppServiceProvider extends ServiceProvider
         ScheduleManager::class => ScheduleService::class,
     ];
 
-    /** Настройки Eloquent. */
+    /**
+     * Настройки Eloquent.
+     *
+     * @return void
+     */
     public function boot(): void
     {
         // N+1 ловим сразу: вне продакшена ленивая загрузка связей в цикле бросает исключение.

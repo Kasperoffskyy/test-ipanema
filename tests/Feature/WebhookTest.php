@@ -17,7 +17,11 @@ use Tests\TestCase;
  */
 class WebhookTest extends TestCase
 {
-    /** Подготовка: адрес и секрет внешней системы. */
+    /**
+     * Подготовка: адрес и секрет внешней системы.
+     *
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -28,7 +32,11 @@ class WebhookTest extends TestCase
         ]);
     }
 
-    /** Создание и отмена записи шлют подписанный JSON (очередь в тестах синхронная). */
+    /**
+     * Создание и отмена записи шлют подписанный JSON (очередь в тестах синхронная).
+     *
+     * @return void
+     */
     public function test_booking_events_are_sent_with_signature(): void
     {
         Http::fake();
@@ -48,7 +56,11 @@ class WebhookTest extends TestCase
         Http::assertSent(fn (Request $request) => $request['event'] === 'booking.cancelled');
     }
 
-    /** Имитация внешней системы принимает webhook и проверяет подпись. */
+    /**
+     * Имитация внешней системы принимает webhook и проверяет подпись.
+     *
+     * @return void
+     */
     public function test_sink_stores_call_and_checks_signature(): void
     {
         $body = json_encode(['event' => 'booking.created', 'booking' => ['id' => 1]]);

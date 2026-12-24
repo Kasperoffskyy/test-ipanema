@@ -10,13 +10,21 @@ use Illuminate\Validation\Validator;
 /** Общая база для форм с телефоном и кодом подтверждения (вход, регистрация, запись гостя). */
 abstract class PhoneCodeRequest extends FormRequest
 {
-    /** Нужно ли подтверждать телефон кодом в этой форме. */
+    /**
+     * Нужно ли подтверждать телефон кодом в этой форме.
+     *
+     * @return bool
+     */
     protected function needsPhoneCode(): bool
     {
         return true;
     }
 
-    /** Приводит телефон к цифрам до валидации: «+7 (700) 123-45-67» → 77001234567. */
+    /**
+     * Приводит телефон к цифрам до валидации: «+7 (700) 123-45-67» → 77001234567.
+     *
+     * @return void
+     */
     protected function prepareForValidation(): void
     {
         if ($this->filled('phone')) {
@@ -24,7 +32,11 @@ abstract class PhoneCodeRequest extends FormRequest
         }
     }
 
-    /** Правила для телефона и кода (пусто, если код не нужен). */
+    /**
+     * Правила для телефона и кода (пусто, если код не нужен).
+     *
+     * @return array
+     */
     protected function phoneRules(): array
     {
         if (! $this->needsPhoneCode()) {
@@ -37,7 +49,12 @@ abstract class PhoneCodeRequest extends FormRequest
         ];
     }
 
-    /** Проверка кода через PhoneVerifier после основных правил. */
+    /**
+     * Проверка кода через PhoneVerifier после основных правил.
+     *
+     * @param  PhoneVerifier  $verifier  проверка кода
+     * @return array
+     */
     public function after(PhoneVerifier $verifier): array
     {
         return [

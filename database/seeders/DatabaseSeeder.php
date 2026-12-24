@@ -11,6 +11,8 @@ class DatabaseSeeder extends Seeder
 {
     /**
      * Запускает сиды.
+     *
+     * @return void
      */
     public function run(): void
     {

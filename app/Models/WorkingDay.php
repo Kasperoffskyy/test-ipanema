@@ -15,13 +15,21 @@ class WorkingDay extends Model
         5 => 'Пятница', 6 => 'Суббота', 7 => 'Воскресенье',
     ];
 
-    /** Приведение типов атрибутов. */
+    /**
+     * Приведение типов атрибутов.
+     *
+     * @return array
+     */
     protected function casts(): array
     {
         return ['weekday' => 'integer'];
     }
 
-    /** Расписание, к которому относится день. */
+    /**
+     * Расписание, к которому относится день.
+     *
+     * @return BelongsTo
+     */
     public function schedule(): BelongsTo
     {
         return $this->belongsTo(Schedule::class);

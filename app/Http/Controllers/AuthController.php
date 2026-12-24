@@ -13,13 +13,22 @@ use Illuminate\View\View;
 /** Регистрация администратора и вход по телефону с кодом подтверждения. */
 class AuthController extends Controller
 {
-    /** Форма входа. */
+    /**
+     * Форма входа.
+     *
+     * @return View
+     */
     public function showLogin(): View
     {
         return view('auth.login');
     }
 
-    /** Вход по телефону: код уже проверен в LoginRequest. */
+    /**
+     * Вход по телефону: код уже проверен в LoginRequest.
+     *
+     * @param  LoginRequest  $request  HTTP-запрос
+     * @return RedirectResponse
+     */
     public function login(LoginRequest $request): RedirectResponse
     {
         $user = User::where('phone', $request->validated('phone'))->firstOrFail();
@@ -27,13 +36,22 @@ class AuthController extends Controller
         return $this->signIn($request, $user, route('bookings.index'));
     }
 
-    /** Форма регистрации администратора. */
+    /**
+     * Форма регистрации администратора.
+     *
+     * @return View
+     */
     public function showRegister(): View
     {
         return view('auth.register');
     }
 
-    /** Регистрация администратора — сразу на настройку расписания. */
+    /**
+     * Регистрация администратора — сразу на настройку расписания.
+     *
+     * @param  RegisterRequest  $request  HTTP-запрос
+     * @return RedirectResponse
+     */
     public function register(RegisterRequest $request): RedirectResponse
     {
         $user = User::create($request->safe()->except('code'));
@@ -41,7 +59,12 @@ class AuthController extends Controller
         return $this->signIn($request, $user, route('schedule.edit'));
     }
 
-    /** Выход и сброс сессии. */
+    /**
+     * Выход и сброс сессии.
+     *
+     * @param  Request  $request  HTTP-запрос
+     * @return RedirectResponse
+     */
     public function logout(Request $request): RedirectResponse
     {
         Auth::logout();
@@ -51,7 +74,14 @@ class AuthController extends Controller
         return redirect()->route('home');
     }
 
-    /** Авторизует пользователя, обновляет сессию и ведёт на запрошенную ранее страницу. */
+    /**
+     * Авторизует пользователя, обновляет сессию и ведёт на запрошенную ранее страницу.
+     *
+     * @param  Request  $request  HTTP-запрос
+     * @param  User  $user  пользователь
+     * @param  string  $default  адрес по умолчанию
+     * @return RedirectResponse
+     */
     private function signIn(Request $request, User $user, string $default): RedirectResponse
     {
         Auth::login($user, remember: true);

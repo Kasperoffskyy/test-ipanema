@@ -20,7 +20,11 @@ class Schedule extends Model
 
     public const SLOT_MINUTES = 60;
 
-    /** При создании выдаёт случайный slug для публичной ссылки. */
+    /**
+     * При создании выдаёт случайный slug для публичной ссылки.
+     *
+     * @return void
+     */
     protected static function booted(): void
     {
         static::creating(function (Schedule $schedule) {
@@ -28,7 +32,11 @@ class Schedule extends Model
         });
     }
 
-    /** Приведение типов атрибутов. */
+    /**
+     * Приведение типов атрибутов.
+     *
+     * @return array
+     */
     protected function casts(): array
     {
         return [
@@ -37,25 +45,41 @@ class Schedule extends Model
         ];
     }
 
-    /** Администратор — владелец расписания. */
+    /**
+     * Администратор — владелец расписания.
+     *
+     * @return BelongsTo
+     */
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    /** Рабочие дни недели с часами. */
+    /**
+     * Рабочие дни недели с часами.
+     *
+     * @return HasMany
+     */
     public function workingDays(): HasMany
     {
         return $this->hasMany(WorkingDay::class)->orderBy('weekday');
     }
 
-    /** Все записи к администратору. */
+    /**
+     * Все записи к администратору.
+     *
+     * @return HasMany
+     */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
     }
 
-    /** Сколько клиентов помещается в один слот: у индивидуального формата всегда один. */
+    /**
+     * Сколько клиентов помещается в один слот: у индивидуального формата всегда один.
+     *
+     * @return int
+     */
     public function seats(): int
     {
         return $this->format === BookingFormat::Group ? $this->capacity : 1;

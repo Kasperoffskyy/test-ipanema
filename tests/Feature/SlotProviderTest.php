@@ -14,7 +14,11 @@ use Tests\TestCase;
  */
 class SlotProviderTest extends TestCase
 {
-    /** Слоты строятся только по рабочим дням и часам, с шагом 60 минут. */
+    /**
+     * Слоты строятся только по рабочим дням и часам, с шагом 60 минут.
+     *
+     * @return void
+     */
     public function test_builds_hourly_slots_for_working_days(): void
     {
         $schedule = Schedule::factory()->create();
@@ -31,7 +35,11 @@ class SlotProviderTest extends TestCase
         ], $times);
     }
 
-    /** Прошедшие слоты не показываются, занятые места считаются, отменённые — нет. */
+    /**
+     * Прошедшие слоты не показываются, занятые места считаются, отменённые — нет.
+     *
+     * @return void
+     */
     public function test_skips_past_and_counts_taken_seats(): void
     {
         $this->travelTo('2027-01-04 10:30:00');
@@ -50,7 +58,11 @@ class SlotProviderTest extends TestCase
         $this->assertSame(['11:00' => 1, '12:00' => 3], $today);
     }
 
-    /** find() узнаёт только реальные слоты расписания. */
+    /**
+     * find() узнаёт только реальные слоты расписания.
+     *
+     * @return void
+     */
     public function test_find_rejects_times_outside_schedule(): void
     {
         $schedule = Schedule::factory()->everyDay('09:00', '18:00')->create()->load('workingDays');
@@ -63,7 +75,14 @@ class SlotProviderTest extends TestCase
         $this->assertNull($slots->find($schedule, CarbonImmutable::parse('2027-02-01 10:00')), 'дальше 14 дней');
     }
 
-    /** Создаёт запись напрямую в БД (минуя сервис) для подготовки данных. */
+    /**
+     * Создаёт запись напрямую в БД (минуя сервис) для подготовки данных.
+     *
+     * @param  Schedule  $schedule  расписание администратора
+     * @param  string  $startsAt  время начала слота
+     * @param  bool  $cancelled  создать уже отменённой
+     * @return Booking
+     */
     private function book(Schedule $schedule, string $startsAt, bool $cancelled = false): Booking
     {
         return $schedule->bookings()->create([

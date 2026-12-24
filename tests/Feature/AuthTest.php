@@ -10,7 +10,11 @@ use Tests\TestCase;
  */
 class AuthTest extends TestCase
 {
-    /** Регистрация с кодом 0000 создаёт пользователя, входит и ведёт на настройку расписания. */
+    /**
+     * Регистрация с кодом 0000 создаёт пользователя, входит и ведёт на настройку расписания.
+     *
+     * @return void
+     */
     public function test_admin_registers_with_test_code(): void
     {
         $this->post('/register', [
@@ -27,7 +31,11 @@ class AuthTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    /** Название бизнеса необязательно. */
+    /**
+     * Название бизнеса необязательно.
+     *
+     * @return void
+     */
     public function test_business_name_is_optional(): void
     {
         $this->post('/register', [
@@ -37,7 +45,11 @@ class AuthTest extends TestCase
         $this->assertAuthenticated();
     }
 
-    /** Неверный код — ни пользователя, ни входа. */
+    /**
+     * Неверный код — ни пользователя, ни входа.
+     *
+     * @return void
+     */
     public function test_wrong_code_is_rejected(): void
     {
         $this->post('/register', [
@@ -48,7 +60,11 @@ class AuthTest extends TestCase
         $this->assertDatabaseCount('users', 0);
     }
 
-    /** Повторная регистрация того же номера запрещена. */
+    /**
+     * Повторная регистрация того же номера запрещена.
+     *
+     * @return void
+     */
     public function test_phone_must_be_unique(): void
     {
         User::factory()->create(['phone' => '77001234567']);
@@ -58,7 +74,11 @@ class AuthTest extends TestCase
         ])->assertSessionHasErrors('phone');
     }
 
-    /** Вход существующего пользователя по телефону и коду. */
+    /**
+     * Вход существующего пользователя по телефону и коду.
+     *
+     * @return void
+     */
     public function test_user_logs_in_by_phone(): void
     {
         $user = User::factory()->create(['phone' => '77001234567']);
@@ -69,7 +89,11 @@ class AuthTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    /** Незнакомый номер войти не может. */
+    /**
+     * Незнакомый номер войти не может.
+     *
+     * @return void
+     */
     public function test_unknown_phone_cannot_log_in(): void
     {
         $this->post('/login', ['phone' => '77001234567', 'code' => '0000'])
@@ -78,7 +102,11 @@ class AuthTest extends TestCase
         $this->assertGuest();
     }
 
-    /** Кабинеты закрыты для гостей. */
+    /**
+     * Кабинеты закрыты для гостей.
+     *
+     * @return void
+     */
     public function test_cabinet_requires_login(): void
     {
         $this->get('/schedule')->assertRedirect(route('login'));

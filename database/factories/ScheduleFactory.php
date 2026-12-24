@@ -30,6 +30,9 @@ class ScheduleFactory extends Factory
 
     /**
      * Групповой формат с заданным числом мест.
+     *
+     * @param  int  $capacity  максимум участников
+     * @return static
      */
     public function group(int $capacity): static
     {
@@ -38,6 +41,10 @@ class ScheduleFactory extends Factory
 
     /**
      * Все дни недели рабочие с $from до $to.
+     *
+     * @param  string  $from  начало периода
+     * @param  string  $to  конец рабочего дня
+     * @return static
      */
     public function everyDay(string $from = '09:00', string $to = '18:00'): static
     {

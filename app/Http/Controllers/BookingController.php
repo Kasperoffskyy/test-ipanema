@@ -12,7 +12,12 @@ use Illuminate\View\View;
 /** Личный кабинет клиента: записи ко всем администраторам. */
 class BookingController extends Controller
 {
-    /** Все записи клиента, новые сверху. */
+    /**
+     * Все записи клиента, новые сверху.
+     *
+     * @param  Request  $request  HTTP-запрос
+     * @return View
+     */
     public function index(Request $request): View
     {
         $bookings = $request->user()->bookings()
@@ -23,7 +28,13 @@ class BookingController extends Controller
         return view('bookings.index', compact('bookings'));
     }
 
-    /** Отмена своей записи (проверка — BookingPolicy::cancel). */
+    /**
+     * Отмена своей записи (проверка — BookingPolicy::cancel).
+     *
+     * @param  Booking  $booking  запись
+     * @param  BookingManager  $bookings  сервис записей
+     * @return RedirectResponse
+     */
     public function destroy(Booking $booking, BookingManager $bookings): RedirectResponse
     {
         Gate::authorize('cancel', $booking);

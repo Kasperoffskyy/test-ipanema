@@ -5,7 +5,11 @@ namespace App\Http\Requests;
 /** Переиспользуемые правила для имени и фамилии. */
 final class ClientRules
 {
-    /** Правила для имени и фамилии. */
+    /**
+     * Правила для имени и фамилии.
+     *
+     * @return array
+     */
     public static function name(): array
     {
         return [

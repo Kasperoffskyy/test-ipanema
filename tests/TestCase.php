@@ -17,6 +17,8 @@ abstract class TestCase extends BaseTestCase
 
     /**
      * Общая подготовка каждого теста.
+     *
+     * @return void
      */
     protected function setUp(): void
     {

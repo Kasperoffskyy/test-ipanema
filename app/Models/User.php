@@ -19,37 +19,62 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory;
 
-    /** Расписание, если пользователь — администратор. */
+    /**
+     * Расписание, если пользователь — администратор.
+     *
+     * @return HasOne
+     */
     public function schedule(): HasOne
     {
         return $this->hasOne(Schedule::class);
     }
 
-    /** Записи пользователя как клиента (к любым администраторам). */
+    /**
+     * Записи пользователя как клиента (к любым администраторам).
+     *
+     * @return HasMany
+     */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
     }
 
-    /** Оставляет в номере только цифры. */
+    /**
+     * Оставляет в номере только цифры.
+     *
+     * @param  ?string  $phone  телефон (цифры)
+     * @return string
+     */
     public static function normalizePhone(?string $phone): string
     {
         return preg_replace('/\D+/', '', (string) $phone);
     }
 
-    /** Телефон всегда хранится цифрами. */
+    /**
+     * Телефон всегда хранится цифрами.
+     *
+     * @return Attribute
+     */
     protected function phone(): Attribute
     {
         return Attribute::set(fn (?string $value) => self::normalizePhone($value));
     }
 
-    /** Имя и фамилия. */
+    /**
+     * Имя и фамилия.
+     *
+     * @return Attribute
+     */
     protected function fullName(): Attribute
     {
         return Attribute::get(fn () => trim("{$this->first_name} {$this->last_name}"));
     }
 
-    /** Название для публичной страницы: бизнес или имя. */
+    /**
+     * Название для публичной страницы: бизнес или имя.
+     *
+     * @return Attribute
+     */
     protected function displayName(): Attribute
     {
         return Attribute::get(fn () => $this->business_name ?: $this->full_name);

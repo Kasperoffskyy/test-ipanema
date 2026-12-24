@@ -7,7 +7,11 @@ use Illuminate\Validation\Rule;
 /** Регистрация администратора: имя, фамилия, телефон, бизнес (необязательно) и код. */
 class RegisterRequest extends PhoneCodeRequest
 {
-    /** Правила валидации. */
+    /**
+     * Правила валидации.
+     *
+     * @return array
+     */
     public function rules(): array
     {
         return [
@@ -18,7 +22,11 @@ class RegisterRequest extends PhoneCodeRequest
         ];
     }
 
-    /** Сообщения об ошибках. */
+    /**
+     * Сообщения об ошибках.
+     *
+     * @return array
+     */
     public function messages(): array
     {
         return ['phone.unique' => 'Этот номер уже зарегистрирован — войдите.'];

@@ -13,7 +13,11 @@ use Illuminate\Validation\Validator;
 /** Настройка расписания: формат, вместимость и часы по отмеченным дням. */
 class ScheduleRequest extends FormRequest
 {
-    /** Правила валидации. */
+    /**
+     * Правила валидации.
+     *
+     * @return array
+     */
     public function rules(): array
     {
         return [
@@ -27,13 +31,21 @@ class ScheduleRequest extends FormRequest
         ];
     }
 
-    /** Сообщения об ошибках. */
+    /**
+     * Сообщения об ошибках.
+     *
+     * @return array
+     */
     public function messages(): array
     {
         return ['days.required' => 'Отметьте хотя бы один рабочий день.'];
     }
 
-    /** Для каждого отмеченного дня часы должны вмещать хотя бы один 60-минутный слот. */
+    /**
+     * Для каждого отмеченного дня часы должны вмещать хотя бы один 60-минутный слот.
+     *
+     * @return array
+     */
     public function after(): array
     {
         return [
@@ -57,19 +69,31 @@ class ScheduleRequest extends FormRequest
         ];
     }
 
-    /** Выбранный формат записи. */
+    /**
+     * Выбранный формат записи.
+     *
+     * @return BookingFormat
+     */
     public function bookingFormat(): BookingFormat
     {
         return $this->enum('format', BookingFormat::class);
     }
 
-    /** Число мест (для группового формата). */
+    /**
+     * Число мест (для группового формата).
+     *
+     * @return int
+     */
     public function capacity(): int
     {
         return $this->integer('capacity', 1);
     }
 
-    /** @return array<int, array{starts_at: ?string, ends_at: ?string}> только отмеченные дни */
+    /**
+     * Часы только по отмеченным рабочим дням, ключ — день недели ISO.
+     *
+     * @return array<int, array{starts_at: ?string, ends_at: ?string}> только отмеченные дни
+     */
     public function workingDays(): array
     {
         return collect($this->input('days', []))
