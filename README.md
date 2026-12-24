@@ -23,20 +23,21 @@
 ```sh
 git clone https://github.com/Kasperoffskyy/test-ipanema.git
 cd test-ipanema
-./start.sh
+./docker/start.sh
 ```
 
 Откройте http://localhost:8000. Первый старт MySQL занимает до минуты.
 
-`start.sh` при первом запуске создаёт `.env` из `.env.example` со случайными ключом приложения, паролями БД и секретом webhook-а, затем выполняет `docker compose up -d --build`. При старте контейнер сам применяет миграции и загружает демо-данные (`SEED_DEMO=true`; сид не затирает ручные правки).
+`docker/start.sh` при первом запуске создаёт `docker/.env` из `docker/.env.example` со случайными ключом приложения, паролями БД и секретом webhook-а, затем выполняет `docker compose up -d --build`. При старте контейнер сам применяет миграции и загружает демо-данные (`SEED_DEMO=true`; сид не затирает ручные правки).
 
-Без `start.sh`, например в PowerShell: скопируйте `.env.example` в `.env`, впишите в `APP_KEY` любой ключ вида `base64:<32 случайных байта в base64>` и выполните `docker compose up -d --build`.
+Без `start.sh`, например в PowerShell: в папке `docker` скопируйте `.env.example` в `.env`, впишите в `APP_KEY` любой ключ вида `base64:<32 случайных байта в base64>` и выполните `docker compose up -d --build`.
 
-Порт меняется в `.env` (`APP_PORT`). Остановка — `docker compose down`, полный сброс с базой — `docker compose down -v`.
+Порт меняется в `docker/.env` (`APP_PORT`). Остановка — `docker compose down` в папке `docker`, полный сброс с базой — `docker compose down -v`.
 
 ### Тесты
 
 ```sh
+cd docker
 INSTALL_DEV=true docker compose build app
 docker compose run --rm --no-deps app php artisan test
 ```
@@ -45,7 +46,12 @@ docker compose run --rm --no-deps app php artisan test
 
 ## Что внутри
 
-**Стек:** PHP 8.5, Laravel 13, MySQL 8.4, Redis 7 (кэш, сессии, очередь), Blade + Vue 3 (Vite), Pico CSS.
+```
+web/     — Laravel-приложение (app, resources, tests, …)
+docker/  — Dockerfile, docker-compose.yml, nginx.conf, entrypoint.sh, start.sh, .env.example
+```
+
+**Стек:** PHP 8.5, Laravel 13, MySQL 8.4, Redis 7 (кэш, сессии, очередь), Blade + Vue 3 (Vite), свой CSS на дизайн-токенах (`web/resources/css/app.css`), шрифт Inter.
 
 **Контейнеры** (`docker-compose.yml`): `app` (php-fpm), `queue` (воркер очереди), `web` (nginx), `mysql`, `redis`. MySQL и Redis работают во внутренней сети без выхода наружу. Наружу открыт только `web` на `127.0.0.1`.
 
@@ -60,7 +66,7 @@ docker compose run --rm --no-deps app php artisan test
 | Лимит участников не превышается | `BookingService::book` — транзакция и блокировка строки расписания (`SELECT … FOR UPDATE`) |
 | Кабинет клиента: записи ко всем администраторам, отмена, место освобождается | `BookingController`, `BookingPolicy` |
 | Webhook во внешнюю систему | события `BookingCreated` / `BookingCancelled` → очередь Redis → `BookingWebhook` → `HttpBookingWebhook` (HMAC-подпись) |
-| Имитация внешней системы | `POST /webhook-sink`, журнал на [/webhooks](https://test-ipanema.vavellit.com/webhooks) |
+| Имитация внешней системы | `POST /webhook-sink` (неверная подпись → 401), журнал на [/webhooks](https://test-ipanema.vavellit.com/webhooks) |
 
 ### Устройство кода
 
@@ -69,7 +75,7 @@ docker compose run --rm --no-deps app php artisan test
 - **Загрузка связей:** списки грузятся жадно (`with('schedule.owner')`, `with('client')`), в webhook-е связи догружаются через `loadMissing`. Вне продакшена включён `Model::preventLazyLoading()`, поэтому случайный N+1 сразу падает с ошибкой.
 - **Индексы:** `users.phone` unique; `schedules.user_id` и `schedules.slug` unique; `working_days (schedule_id, weekday)` unique; `bookings (schedule_id, starts_at, cancelled_at)` — для подсчёта мест в слоте; `bookings (user_id, starts_at)` — для кабинета клиента.
 - **Отмена** — это `cancelled_at`, а не удаление: история остаётся, а свободные места считаются только по активным записям.
-- **Vue внутри Blade:** страницы рендерит Blade, интерактивные части — Vue-компоненты (`resources/js/components`). Они монтируются через `<x-vue name="…" :props="…">`. Остальной DOM Vue не компилирует, поэтому пользовательский текст не может стать шаблоном.
+- **Vue внутри Blade:** страницы рендерит Blade, интерактивные части — Vue-компоненты (`web/resources/js/components`: выбор слота, телефон с кодом, рабочие часы, формат записи, отмена с подтверждением). Они монтируются через `<x-vue name="…" :props="…">`. Остальной DOM Vue не компилирует, поэтому пользовательский текст не может стать шаблоном.
 
 ### Тесты
 
