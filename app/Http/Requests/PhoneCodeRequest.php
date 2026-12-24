@@ -16,6 +16,7 @@ abstract class PhoneCodeRequest extends FormRequest
         return true;
     }
 
+    /** Приводит телефон к цифрам до валидации: «+7 (700) 123-45-67» → 77001234567. */
     protected function prepareForValidation(): void
     {
         if ($this->filled('phone')) {
@@ -23,6 +24,7 @@ abstract class PhoneCodeRequest extends FormRequest
         }
     }
 
+    /** Правила для телефона и кода (пусто, если код не нужен). */
     protected function phoneRules(): array
     {
         if (! $this->needsPhoneCode()) {
@@ -35,6 +37,7 @@ abstract class PhoneCodeRequest extends FormRequest
         ];
     }
 
+    /** Проверка кода через PhoneVerifier после основных правил. */
     public function after(PhoneVerifier $verifier): array
     {
         return [

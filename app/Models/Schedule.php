@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
+/** Расписание администратора: формат записи, вместимость и публичная ссылка (slug). */
 #[Fillable(['format', 'capacity'])]
 class Schedule extends Model
 {
@@ -19,6 +20,7 @@ class Schedule extends Model
 
     public const SLOT_MINUTES = 60;
 
+    /** При создании выдаёт случайный slug для публичной ссылки. */
     protected static function booted(): void
     {
         static::creating(function (Schedule $schedule) {
@@ -26,6 +28,7 @@ class Schedule extends Model
         });
     }
 
+    /** Приведение типов атрибутов. */
     protected function casts(): array
     {
         return [
@@ -34,16 +37,19 @@ class Schedule extends Model
         ];
     }
 
+    /** Администратор — владелец расписания. */
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /** Рабочие дни недели с часами. */
     public function workingDays(): HasMany
     {
         return $this->hasMany(WorkingDay::class)->orderBy('weekday');
     }
 
+    /** Все записи к администратору. */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);

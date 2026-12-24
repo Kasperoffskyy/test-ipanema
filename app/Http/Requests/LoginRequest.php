@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+/** Вход по телефону и коду: номер должен быть зарегистрирован. */
 class LoginRequest extends PhoneCodeRequest
 {
+    /** Правила валидации. */
     public function rules(): array
     {
         return [
@@ -12,6 +14,7 @@ class LoginRequest extends PhoneCodeRequest
         ];
     }
 
+    /** Сообщения об ошибках. */
     public function messages(): array
     {
         return ['phone.exists' => 'Номер не найден — зарегистрируйтесь или запишитесь по ссылке администратора.'];

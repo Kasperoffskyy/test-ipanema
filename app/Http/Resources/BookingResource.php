@@ -7,9 +7,18 @@ use App\Models\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin Booking */
+/**
+ * Запись в формате для внешней системы (тело webhook-а).
+ *
+ * @mixin Booking
+ */
 class BookingResource extends JsonResource
 {
+    /**
+     * Данные записи для внешней системы.
+     *
+     * @return array<string, mixed>
+     */
     public function toArray(Request $request): array
     {
         return [

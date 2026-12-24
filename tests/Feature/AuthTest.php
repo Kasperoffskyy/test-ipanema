@@ -1,0 +1,87 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Tests\TestCase;
+
+/**
+ * Регистрация администратора и вход по номеру телефона с тестовым кодом.
+ */
+class AuthTest extends TestCase
+{
+    /** Регистрация с кодом 0000 создаёт пользователя, входит и ведёт на настройку расписания. */
+    public function test_admin_registers_with_test_code(): void
+    {
+        $this->post('/register', [
+            'first_name' => 'Анна',
+            'last_name' => 'Иванова',
+            'phone' => '+7 (700) 123-45-67',
+            'business_name' => 'Студия',
+            'code' => '0000',
+        ])->assertRedirect(route('schedule.edit'));
+
+        $user = User::firstWhere('phone', '77001234567');
+        $this->assertNotNull($user, 'телефон сохраняется только цифрами');
+        $this->assertSame('Студия', $user->business_name);
+        $this->assertAuthenticatedAs($user);
+    }
+
+    /** Название бизнеса необязательно. */
+    public function test_business_name_is_optional(): void
+    {
+        $this->post('/register', [
+            'first_name' => 'Анна', 'last_name' => 'Иванова', 'phone' => '77001234567', 'code' => '0000',
+        ])->assertRedirect(route('schedule.edit'));
+
+        $this->assertAuthenticated();
+    }
+
+    /** Неверный код — ни пользователя, ни входа. */
+    public function test_wrong_code_is_rejected(): void
+    {
+        $this->post('/register', [
+            'first_name' => 'Анна', 'last_name' => 'Иванова', 'phone' => '77001234567', 'code' => '1234',
+        ])->assertSessionHasErrors('code');
+
+        $this->assertGuest();
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    /** Повторная регистрация того же номера запрещена. */
+    public function test_phone_must_be_unique(): void
+    {
+        User::factory()->create(['phone' => '77001234567']);
+
+        $this->post('/register', [
+            'first_name' => 'Анна', 'last_name' => 'Иванова', 'phone' => '7 700 123 45 67', 'code' => '0000',
+        ])->assertSessionHasErrors('phone');
+    }
+
+    /** Вход существующего пользователя по телефону и коду. */
+    public function test_user_logs_in_by_phone(): void
+    {
+        $user = User::factory()->create(['phone' => '77001234567']);
+
+        $this->post('/login', ['phone' => '+7 700 123-45-67', 'code' => '0000'])
+            ->assertRedirect(route('bookings.index'));
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    /** Незнакомый номер войти не может. */
+    public function test_unknown_phone_cannot_log_in(): void
+    {
+        $this->post('/login', ['phone' => '77001234567', 'code' => '0000'])
+            ->assertSessionHasErrors('phone');
+
+        $this->assertGuest();
+    }
+
+    /** Кабинеты закрыты для гостей. */
+    public function test_cabinet_requires_login(): void
+    {
+        $this->get('/schedule')->assertRedirect(route('login'));
+        $this->get('/bookings')->assertRedirect(route('login'));
+    }
+}

@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\Booking;
 use App\Models\User;
 
+/** Права на действия с записями. */
 class BookingPolicy
 {
     /** Отменить может только сам клиент. */

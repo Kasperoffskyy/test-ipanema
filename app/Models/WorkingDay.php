@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/** Рабочий день недели расписания с часами начала и окончания. */
 #[Fillable(['weekday', 'starts_at', 'ends_at'])]
 class WorkingDay extends Model
 {
@@ -14,11 +15,13 @@ class WorkingDay extends Model
         5 => 'Пятница', 6 => 'Суббота', 7 => 'Воскресенье',
     ];
 
+    /** Приведение типов атрибутов. */
     protected function casts(): array
     {
         return ['weekday' => 'integer'];
     }
 
+    /** Расписание, к которому относится день. */
     public function schedule(): BelongsTo
     {
         return $this->belongsTo(Schedule::class);

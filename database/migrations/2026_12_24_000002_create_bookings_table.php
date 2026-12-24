@@ -4,8 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/** Миграция схемы. */
 return new class extends Migration
 {
+    /** Создаёт таблицы. */
     public function up(): void
     {
         Schema::create('bookings', function (Blueprint $table) {
@@ -32,6 +34,7 @@ return new class extends Migration
         });
     }
 
+    /** Удаляет таблицы. */
     public function down(): void
     {
         Schema::dropIfExists('webhook_calls');

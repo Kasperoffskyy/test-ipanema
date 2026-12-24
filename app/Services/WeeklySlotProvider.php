@@ -13,10 +13,12 @@ use Illuminate\Support\Collection;
 /** Слоты по 60 минут из недельного графика (рабочие дни + часы). */
 final class WeeklySlotProvider implements SlotProvider
 {
+    /** Горизонт записи в днях — из config/booking.php. */
     public function __construct(
         #[Config('booking.days_ahead')] private readonly int $daysAhead,
     ) {}
 
+    /** {@inheritDoc} */
     public function upcoming(Schedule $schedule): Collection
     {
         $today = CarbonImmutable::today();
@@ -34,6 +36,7 @@ final class WeeklySlotProvider implements SlotProvider
             ->values();
     }
 
+    /** {@inheritDoc} */
     public function find(Schedule $schedule, CarbonImmutable $startsAt): ?Slot
     {
         $inRange = $startsAt->isFuture()

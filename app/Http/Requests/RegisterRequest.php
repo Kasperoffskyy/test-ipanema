@@ -4,8 +4,10 @@ namespace App\Http\Requests;
 
 use Illuminate\Validation\Rule;
 
+/** Регистрация администратора: имя, фамилия, телефон, бизнес (необязательно) и код. */
 class RegisterRequest extends PhoneCodeRequest
 {
+    /** Правила валидации. */
     public function rules(): array
     {
         return [
@@ -16,6 +18,7 @@ class RegisterRequest extends PhoneCodeRequest
         ];
     }
 
+    /** Сообщения об ошибках. */
     public function messages(): array
     {
         return ['phone.unique' => 'Этот номер уже зарегистрирован — войдите.'];

@@ -8,9 +8,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/** Запись клиента на слот расписания. Отменённая запись остаётся в истории и не занимает место. */
 #[Fillable(['user_id', 'starts_at', 'cancelled_at'])]
 class Booking extends Model
 {
+    /** Приведение типов атрибутов. */
     protected function casts(): array
     {
         return [
@@ -19,11 +21,13 @@ class Booking extends Model
         ];
     }
 
+    /** Расписание (администратор), к которому запись. */
     public function schedule(): BelongsTo
     {
         return $this->belongsTo(Schedule::class);
     }
 
+    /** Клиент, который записался. */
     public function client(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
@@ -36,12 +40,14 @@ class Booking extends Model
         $query->whereNull('cancelled_at');
     }
 
+    /** Записи, которые ещё не начались. */
     #[Scope]
     protected function upcoming(Builder $query): void
     {
         $query->where('starts_at', '>=', now());
     }
 
+    /** Можно ли отменить: не отменена и ещё не началась. */
     public function isCancellable(): bool
     {
         return $this->cancelled_at === null && $this->starts_at->isFuture();

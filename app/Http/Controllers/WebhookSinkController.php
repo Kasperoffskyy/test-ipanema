@@ -12,6 +12,7 @@ use Illuminate\View\View;
 /** Локальная имитация внешней системы: принимает webhook-и и показывает журнал. */
 class WebhookSinkController extends Controller
 {
+    /** Принимает webhook и сохраняет его вместе с результатом проверки подписи. */
     public function store(Request $request, #[Config('booking.webhook.secret')] string $secret): JsonResponse
     {
         $expected = HttpBookingWebhook::sign($request->getContent(), $secret);
@@ -25,6 +26,7 @@ class WebhookSinkController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    /** Журнал последних принятых webhook-ов. */
     public function index(): View
     {
         return view('webhooks.index', ['calls' => WebhookCall::latest('id')->limit(50)->get()]);

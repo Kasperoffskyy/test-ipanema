@@ -13,10 +13,13 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/** Запись клиентов с защитой от превышения мест и отмена записей. */
 final class BookingService implements BookingManager
 {
+    /** Слоты берутся через интерфейс SlotProvider. */
     public function __construct(private readonly SlotProvider $slots) {}
 
+    /** {@inheritDoc} */
     public function book(Schedule $schedule, User $client, CarbonImmutable $startsAt): Booking
     {
         return DB::transaction(function () use ($schedule, $client, $startsAt) {

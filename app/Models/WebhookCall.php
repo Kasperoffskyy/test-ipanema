@@ -11,6 +11,7 @@ class WebhookCall extends Model
 {
     public const UPDATED_AT = null;
 
+    /** Приведение типов атрибутов. */
     protected function casts(): array
     {
         return [

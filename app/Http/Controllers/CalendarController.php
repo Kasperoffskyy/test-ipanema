@@ -15,6 +15,7 @@ use Illuminate\View\View;
 /** Публичный календарь администратора по уникальной ссылке. */
 class CalendarController extends Controller
 {
+    /** Свободные слоты администратора по публичной ссылке. */
     public function show(Schedule $schedule, SlotProvider $slots): View
     {
         $schedule->load(['owner', 'workingDays']);
@@ -33,6 +34,7 @@ class CalendarController extends Controller
         return view('calendar.show', compact('schedule', 'days'));
     }
 
+    /** Запись на выбранный слот; гость сначала становится клиентом. */
     public function book(BookingRequest $request, Schedule $schedule, BookingManager $bookings): RedirectResponse
     {
         $client = $request->user() ?? $this->guestClient($request);

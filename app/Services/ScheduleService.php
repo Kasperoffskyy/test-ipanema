@@ -8,6 +8,7 @@ use App\Models\Schedule;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
+/** Сохранение расписания администратора. */
 final class ScheduleService implements ScheduleManager
 {
     /**

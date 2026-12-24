@@ -11,12 +11,14 @@ use Illuminate\Http\Client\Factory as Http;
 /** POST JSON на внешний URL с HMAC-подписью тела в заголовке X-Signature. */
 final class HttpBookingWebhook implements BookingWebhook
 {
+    /** Адрес и секрет — из config/booking.php. */
     public function __construct(
         private readonly Http $http,
         #[Config('booking.webhook.url')] private readonly ?string $url,
         #[Config('booking.webhook.secret')] private readonly string $secret,
     ) {}
 
+    /** {@inheritDoc} */
     public function send(string $event, Booking $booking): void
     {
         if (! $this->url) {
@@ -39,6 +41,7 @@ final class HttpBookingWebhook implements BookingWebhook
             ->throw(); // ошибка → исключение → очередь повторит задачу
     }
 
+    /** HMAC-SHA256 подпись тела запроса — по ней внешняя система проверяет отправителя. */
     public static function sign(string $body, string $secret): string
     {
         return hash_hmac('sha256', $body, $secret);

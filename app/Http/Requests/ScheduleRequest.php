@@ -10,8 +10,10 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
+/** Настройка расписания: формат, вместимость и часы по отмеченным дням. */
 class ScheduleRequest extends FormRequest
 {
+    /** Правила валидации. */
     public function rules(): array
     {
         return [
@@ -25,6 +27,7 @@ class ScheduleRequest extends FormRequest
         ];
     }
 
+    /** Сообщения об ошибках. */
     public function messages(): array
     {
         return ['days.required' => 'Отметьте хотя бы один рабочий день.'];
@@ -54,11 +57,13 @@ class ScheduleRequest extends FormRequest
         ];
     }
 
-    public function format(): BookingFormat
+    /** Выбранный формат записи. */
+    public function bookingFormat(): BookingFormat
     {
         return $this->enum('format', BookingFormat::class);
     }
 
+    /** Число мест (для группового формата). */
     public function capacity(): int
     {
         return $this->integer('capacity', 1);

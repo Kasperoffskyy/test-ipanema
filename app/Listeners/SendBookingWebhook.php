@@ -13,8 +13,10 @@ final class SendBookingWebhook implements ShouldQueue
 
     public array $backoff = [10, 30, 60, 300];
 
+    /** Получает отправителя через контейнер — по интерфейсу. */
     public function __construct(private readonly BookingWebhook $webhook) {}
 
+    /** Отправляет событие во внешнюю систему; при ошибке очередь повторит попытку. */
     public function handle(BookingEvent $event): void
     {
         $this->webhook->send($event->name(), $event->booking);

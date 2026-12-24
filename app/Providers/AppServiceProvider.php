@@ -15,6 +15,7 @@ use App\Services\WeeklySlotProvider;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 
+/** Регистрация сервисов приложения в контейнере. */
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -29,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
         ScheduleManager::class => ScheduleService::class,
     ];
 
+    /** Настройки Eloquent. */
     public function boot(): void
     {
         // N+1 ловим сразу: вне продакшена ленивая загрузка связей в цикле бросает исключение.
