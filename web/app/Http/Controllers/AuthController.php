@@ -14,13 +14,13 @@ use Illuminate\View\View;
 class AuthController extends Controller
 {
     /**
-     * Форма входа.
+     * Главная с открытым окном входа (сюда же ведёт middleware auth).
      *
      * @return View
      */
     public function showLogin(): View
     {
-        return view('auth.login');
+        return view('home', ['authModal' => 'login']);
     }
 
     /**
@@ -33,17 +33,17 @@ class AuthController extends Controller
     {
         $user = User::where('phone', $request->validated('phone'))->firstOrFail();
 
-        return $this->signIn($request, $user, route('bookings.index'));
+        return $this->signIn($request, $user, $this->backUrl($request) ?? route('bookings.index'));
     }
 
     /**
-     * Форма регистрации администратора.
+     * Главная с открытым окном регистрации.
      *
      * @return View
      */
     public function showRegister(): View
     {
-        return view('auth.register');
+        return view('home', ['authModal' => 'register']);
     }
 
     /**
@@ -88,5 +88,18 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->intended($default);
+    }
+
+    /**
+     * Страница, с которой открыли окно входа: только путь внутри сайта (без open redirect).
+     *
+     * @param  Request  $request  HTTP-запрос
+     * @return ?string
+     */
+    private function backUrl(Request $request): ?string
+    {
+        $back = $request->input('back');
+
+        return is_string($back) && str_starts_with($back, '/') && ! str_starts_with($back, '//') ? $back : null;
     }
 }

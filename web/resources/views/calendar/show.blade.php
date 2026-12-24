@@ -22,13 +22,19 @@
 
             <div class="card">
                 @guest
-                    <h2>Ваши данные</h2>
+                    <div class="row" style="margin-bottom: var(--space-md)">
+                        <h2 style="margin: 0">Ваши данные</h2>
+                        <span class="spacer"></span>
+                        <a href="{{ route('login') }}" data-auth="login" class="link">Уже записывались? Войти</a>
+                    </div>
                     <x-name-fields />
                     <x-phone-code />
                 @else
-                    <div class="row"><x-icon name="user" /> Вы записываетесь как <strong>{{ auth()->user()->full_name }}</strong></div>
+                    <div class="row"><x-icon name="user" /><span>Вы записываетесь как <strong>{{ auth()->user()->full_name }}</strong></span></div>
                 @endguest
             </div>
+
+            <div id="booking-submit"></div>
         </form>
     @endif
 </x-layouts.app>

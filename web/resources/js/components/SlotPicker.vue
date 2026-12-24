@@ -63,11 +63,14 @@ function seats(n) {
         </button>
     </div>
 
-    <div class="sticky-cta">
-        <button type="submit" class="btn btn-primary btn-block" :disabled="!value">
-            {{ chosen ? `Записаться на ${chosen}` : 'Выберите время' }}
-        </button>
-    </div>
+    <!-- Кнопка — в конце формы (место задаёт Blade: #booking-submit); на телефоне прилипает к низу экрана. -->
+    <Teleport to="#booking-submit">
+        <div class="sticky-cta">
+            <button type="submit" class="btn btn-primary btn-block" :disabled="!value">
+                {{ chosen ? `Записаться на ${chosen}` : 'Выберите время' }}
+            </button>
+        </div>
+    </Teleport>
 </template>
 
 <style scoped>
@@ -93,9 +96,13 @@ function seats(n) {
 .slot.on { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
 .slot.on small { color: #fff; }
 .slot:disabled { background: var(--color-background); color: var(--color-muted); cursor: not-allowed; border-color: transparent; }
-.sticky-cta {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; padding: 12px var(--space-md) calc(12px + env(safe-area-inset-bottom));
-    background: linear-gradient(to top, var(--color-background) 70%, transparent);
+.sticky-cta { margin-top: var(--space-md); }
+.sticky-cta .btn { max-width: 440px; margin: 0 auto; display: flex; box-shadow: 0 8px 24px rgb(219 39 119 / 25%); }
+@media (max-width: 720px) {
+    .sticky-cta {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; margin: 0;
+        padding: 12px var(--space-md) calc(12px + env(safe-area-inset-bottom));
+        background: linear-gradient(to top, var(--color-background) 70%, transparent);
+    }
 }
-.sticky-cta .btn { max-width: 440px; margin: 0 auto; display: flex; box-shadow: 0 8px 24px rgb(219 39 119 / 30%); }
 </style>

@@ -21,8 +21,8 @@
                     <button class="link-button">Выйти</button>
                 </form>
             @else
-                <a href="{{ route('login') }}" class="btn btn-secondary btn-sm">Войти</a>
-                <a href="{{ route('register') }}" class="btn btn-primary btn-sm">Регистрация</a>
+                <a href="{{ route('login') }}" data-auth="login" class="btn btn-secondary btn-sm">Войти</a>
+                <a href="{{ route('register') }}" data-auth="register" class="btn btn-primary btn-sm">Регистрация</a>
             @endauth
         </nav>
 
@@ -38,8 +38,8 @@
                         <button>Выйти</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}">Войти</a>
-                    <a href="{{ route('register') }}">Регистрация</a>
+                    <a href="{{ route('login') }}" data-auth="login">Войти</a>
+                    <a href="{{ route('register') }}" data-auth="register">Регистрация</a>
                     <a href="{{ route('webhooks.index') }}">Webhook</a>
                 @endauth
             </div>
@@ -52,6 +52,18 @@
 <main class="container">
     {{ $slot }}
 </main>
+
+@guest
+    {{-- Окно входа/регистрации: открыто сразу, если пришли на /login, /register или форма вернулась с ошибками. --}}
+    <x-vue name="AuthModal" :props="[
+        'open' => $authModal ?? ($errors->any() ? old('_auth', '') : ''),
+        'csrf' => csrf_token(),
+        'urls' => ['login' => route('login'), 'register' => route('register')],
+        'back' => request()->routeIs('home', 'login', 'register') ? '' : '/'.request()->path(),
+        'old' => collect(['phone', 'first_name', 'last_name', 'business_name'])->mapWithKeys(fn ($key) => [$key => old($key)])->filter(),
+        'errors' => collect($errors->getMessages())->map(fn ($messages) => $messages[0]),
+    ]" />
+@endguest
 
 @auth
     <nav class="tabbar">

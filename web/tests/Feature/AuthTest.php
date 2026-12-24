@@ -112,4 +112,41 @@ class AuthTest extends TestCase
         $this->get('/schedule')->assertRedirect(route('login'));
         $this->get('/bookings')->assertRedirect(route('login'));
     }
+
+    /**
+     * /login и /register открывают главную с окном на нужной вкладке.
+     *
+     * @return void
+     */
+    public function test_auth_pages_open_modal_on_home(): void
+    {
+        $this->get('/login')->assertOk()->assertSee('&quot;open&quot;:&quot;login&quot;', false);
+        $this->get('/register')->assertOk()->assertSee('&quot;open&quot;:&quot;register&quot;', false);
+    }
+
+    /**
+     * После входа из окна на странице календаря клиент возвращается туда же.
+     *
+     * @return void
+     */
+    public function test_login_returns_back_to_page(): void
+    {
+        User::factory()->create(['phone' => '77001234567']);
+
+        $this->post('/login', ['phone' => '77001234567', 'code' => '0000', 'back' => '/c/demo'])
+            ->assertRedirect('/c/demo');
+    }
+
+    /**
+     * Адрес возврата только внутри сайта: внешний игнорируется.
+     *
+     * @return void
+     */
+    public function test_login_ignores_external_back_url(): void
+    {
+        User::factory()->create(['phone' => '77001234567']);
+
+        $this->post('/login', ['phone' => '77001234567', 'code' => '0000', 'back' => '//evil.example'])
+            ->assertRedirect(route('bookings.index'));
+    }
 }
