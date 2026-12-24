@@ -15,14 +15,14 @@ RUN composer dump-autoload --optimize $( [ "$INSTALL_DEV" = "true" ] || echo --n
 FROM node:22-alpine AS assets
 WORKDIR /app
 COPY package.json package-lock.json* ./
-RUN npm install --no-audit --no-fund
+RUN npm ci --no-audit --no-fund
 COPY vite.config.js ./
 COPY resources ./resources
 RUN npm run build
 
 # ---------- PHP-FPM: приложение и воркер очереди ----------
 FROM php:8.5-fpm-alpine AS app
-COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
+COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 RUN install-php-extensions pdo_mysql redis opcache pcntl \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 WORKDIR /var/www/html

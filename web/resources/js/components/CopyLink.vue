@@ -30,7 +30,7 @@ function share() {
             <svg viewBox="0 0 24 24" class="icon"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" stroke="currentColor" stroke-width="2"/></svg>
         </button>
     </div>
-    <a :href="url" target="_blank" class="link open">
+    <a :href="url" target="_blank" rel="noopener" class="link open">
         <svg viewBox="0 0 24 24" class="icon"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         Открыть ссылку
     </a>

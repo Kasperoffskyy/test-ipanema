@@ -28,7 +28,8 @@ final class HttpBookingWebhook implements BookingWebhook
     {
         $url = config('booking.webhook.url');
 
-        if (! $url) {
+        // Без секрета подпись бессмысленна — не отправляем.
+        if (! $url || ! config('booking.webhook.secret')) {
             return;
         }
 

@@ -21,7 +21,7 @@
         </label>
 
         <h2 class="section-title">Журнал отправок</h2>
-        <p class="small muted">Последние 50 запросов, принятых имитацией внешней системы (<code>POST /webhook-sink</code>).</p>
+        <p class="small muted">Последние 50 запросов, принятых имитацией внешней системы (<code>POST /webhook-sink</code>). Имена и телефоны клиентов на этой странице скрыты.</p>
         @forelse ($calls as $call)
             <details class="log-row">
                 <summary>
@@ -37,7 +37,7 @@
                     <span class="spacer"></span>
                     <span @class(['badge', 'badge-success' => $call->signature_valid, 'badge-error' => ! $call->signature_valid])>{{ $call->status() }}</span>
                 </summary>
-                <pre>{{ json_encode($call->payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}</pre>
+                <pre>{{ json_encode($call->maskedPayload(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}</pre>
             </details>
         @empty
             <div class="empty">

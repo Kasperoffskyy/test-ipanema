@@ -73,7 +73,7 @@ class CalendarController extends Controller
             $request->safe()->only(['first_name', 'last_name']),
         );
 
-        Auth::login($client, remember: true);
+        Auth::login($client);
         $request->session()->regenerate();
 
         return $client;

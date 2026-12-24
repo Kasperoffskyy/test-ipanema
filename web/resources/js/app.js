@@ -16,8 +16,10 @@ const components = { SlotPicker, WorkingHours, BookingFormat, CopyLink, PhoneCod
 
 document.querySelectorAll('[data-vue]').forEach((el) => {
     const component = components[el.dataset.vue];
-    if (component) {
-        createApp(component, JSON.parse(el.dataset.props || '{}')).mount(el);
+    try {
+        if (component) createApp(component, JSON.parse(el.dataset.props || '{}')).mount(el);
+    } catch (error) {
+        console.error(`Не удалось запустить ${el.dataset.vue}`, error); // остальные компоненты страницы работают
     }
 });
 

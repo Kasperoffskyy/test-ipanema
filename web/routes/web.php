@@ -11,9 +11,9 @@ Route::view('/', 'home')->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:phone-code');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:phone-code');
 });
 
 Route::middleware('auth')->group(function () {
@@ -28,8 +28,8 @@ Route::middleware('auth')->group(function () {
 
 // Публичная ссылка на календарь администратора.
 Route::get('/c/{schedule:slug}', [CalendarController::class, 'show'])->name('calendar.show');
-Route::post('/c/{schedule:slug}', [CalendarController::class, 'book'])->name('calendar.book')->middleware('throttle:20,1');
+Route::post('/c/{schedule:slug}', [CalendarController::class, 'book'])->name('calendar.book')->middleware('throttle:phone-code');
 
 // Имитация внешней системы для webhook-ов.
-Route::post('/webhook-sink', [WebhookSinkController::class, 'store'])->name('webhooks.store');
+Route::post('/webhook-sink', [WebhookSinkController::class, 'store'])->name('webhooks.store')->middleware('throttle:webhook-sink');
 Route::get('/webhooks', [WebhookSinkController::class, 'index'])->name('webhooks.index');

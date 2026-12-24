@@ -84,7 +84,7 @@ class AuthController extends Controller
      */
     private function signIn(Request $request, User $user, string $default): RedirectResponse
     {
-        Auth::login($user, remember: true);
+        Auth::login($user);
         $request->session()->regenerate();
 
         return redirect()->intended($default);

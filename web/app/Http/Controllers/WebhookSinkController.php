@@ -11,24 +11,34 @@ use Illuminate\View\View;
 /** Локальная имитация внешней системы: принимает webhook-и и показывает журнал. */
 class WebhookSinkController extends Controller
 {
+    /** Сколько последних запросов хранить в журнале. */
+    private const KEEP = 200;
+
     /**
-     * Принимает webhook и сохраняет его вместе с результатом проверки подписи.
+     * Принимает webhook: запрос без верной подписи отклоняется и не сохраняется.
      *
      * @param  Request  $request  HTTP-запрос
      * @return JsonResponse
      */
     public function store(Request $request): JsonResponse
     {
-        $expected = HttpBookingWebhook::sign($request->getContent(), config('booking.webhook.secret'));
+        $secret = (string) config('booking.webhook.secret');
+        $signature = (string) $request->header('X-Signature');
 
-        $call = WebhookCall::create([
-            'event' => (string) $request->input('event', 'unknown'),
+        if ($secret === '' || ! hash_equals(HttpBookingWebhook::sign($request->getContent(), $secret), $signature)) {
+            return response()->json(['ok' => false], 401);
+        }
+
+        WebhookCall::create([
+            'event' => mb_substr((string) $request->input('event', 'unknown'), 0, 50),
             'payload' => $request->json()->all(),
-            'signature_valid' => hash_equals($expected, (string) $request->header('X-Signature')),
+            'signature_valid' => true,
         ]);
 
-        // Как настоящая внешняя система: чужую подпись отклоняем (запрос всё равно попадает в журнал).
-        return response()->json(['ok' => $call->signature_valid], $call->status());
+        // Журнал не растёт бесконечно.
+        WebhookCall::where('id', '<=', WebhookCall::max('id') - self::KEEP)->delete();
+
+        return response()->json(['ok' => true]);
     }
 
     /**

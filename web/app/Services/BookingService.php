@@ -56,6 +56,14 @@ final class BookingService implements BookingManager
                 throw ValidationException::withMessages(['starts_at' => 'Вы уже записаны на это время.']);
             }
 
+            // Один клиент не может занять всё расписание.
+            $limit = (int) config('booking.max_active_per_client');
+            $active = $schedule->bookings()->active()->upcoming()->whereBelongsTo($client, 'client')->count();
+
+            if ($active >= $limit) {
+                throw ValidationException::withMessages(['starts_at' => "У вас уже {$active} записи к этому администратору — это максимум."]);
+            }
+
             $booking = $schedule->bookings()->create([
                 'user_id' => $client->getKey(),
                 'starts_at' => $startsAt,
@@ -75,12 +83,16 @@ final class BookingService implements BookingManager
      */
     public function cancel(Booking $booking): void
     {
-        if (! $booking->isCancellable()) {
+        // Условное обновление: две параллельные отмены не отправят событие дважды.
+        $cancelled = $booking->isCancellable() && Booking::query()
+            ->whereKey($booking->getKey())
+            ->whereNull('cancelled_at')
+            ->update(['cancelled_at' => now()]) === 1;
+
+        if (! $cancelled) {
             throw ValidationException::withMessages(['booking' => 'Эту запись уже нельзя отменить.']);
         }
 
-        $booking->update(['cancelled_at' => now()]);
-
-        BookingCancelled::dispatch($booking);
+        BookingCancelled::dispatch($booking->refresh());
     }
 }

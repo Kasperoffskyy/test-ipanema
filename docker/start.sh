@@ -13,7 +13,6 @@ setenv() { sed -i.bak "s|^$1=.*|$1=$2|" .env && rm -f .env.bak; }
 if [ ! -f .env ]; then
     cp .env.example .env
     setenv DB_PASSWORD "$(alnum)"
-    setenv DB_ROOT_PASSWORD "$(alnum)"
     setenv BOOKING_WEBHOOK_SECRET "$(alnum)"
     if [ -n "$APP_URL" ]; then setenv APP_URL "$APP_URL"; fi
     if [ -n "$APP_PORT" ]; then setenv APP_PORT "$APP_PORT"; fi

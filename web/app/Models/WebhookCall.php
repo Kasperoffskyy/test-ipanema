@@ -33,4 +33,22 @@ class WebhookCall extends Model
     {
         return $this->signature_valid ? 200 : 401;
     }
+
+    /**
+     * Тело запроса для показа на публичной странице: имя и телефон клиента скрыты.
+     *
+     * @return array<string, mixed>
+     */
+    public function maskedPayload(): array
+    {
+        $payload = $this->payload;
+
+        if (isset($payload['booking']['client'])) {
+            $client = &$payload['booking']['client'];
+            $client['name'] = mb_substr((string) ($client['name'] ?? ''), 0, 1).'***';
+            $client['phone'] = '***'.substr((string) ($client['phone'] ?? ''), -2);
+        }
+
+        return $payload;
+    }
 }

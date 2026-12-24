@@ -247,4 +247,26 @@ class BookingTest extends TestCase
             ->assertSee('Ольга Смирнова')
             ->assertSee('1 из 5');
     }
+
+    /**
+     * Один клиент не может занять всё расписание: не больше 3 будущих записей к администратору.
+     *
+     * @return void
+     */
+    public function test_client_active_bookings_are_limited(): void
+    {
+        $schedule = Schedule::factory()->everyDay()->create();
+        $client = User::factory()->create();
+        $bookings = app(BookingManager::class);
+
+        foreach (['10:00', '11:00', '12:00'] as $time) {
+            $bookings->book($schedule, $client, CarbonImmutable::parse("2027-01-05 $time"));
+        }
+
+        $this->actingAs($client)
+            ->post(route('calendar.book', $schedule), ['starts_at' => '2027-01-05 13:00'])
+            ->assertSessionHasErrors('starts_at');
+
+        $this->assertSame(3, $schedule->bookings()->count());
+    }
 }

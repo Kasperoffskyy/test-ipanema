@@ -149,4 +149,39 @@ class AuthTest extends TestCase
         $this->post('/login', ['phone' => '77001234567', 'code' => '0000', 'back' => '//evil.example'])
             ->assertRedirect(route('bookings.index'));
     }
+
+    /**
+     * Подменённый X-Forwarded-Host не попадает в ссылки и редиректы.
+     *
+     * @return void
+     */
+    public function test_forwarded_host_header_is_ignored(): void
+    {
+        $response = $this->get('/bookings', ['X-Forwarded-Host' => 'evil.example']);
+
+        $response->assertRedirect(route('login'));
+        $this->assertStringNotContainsString('evil.example', $response->headers->get('Location'));
+    }
+
+    /**
+     * Перебор кода: после 5 попыток на один номер — понятная ошибка на форме, а не страница 429.
+     *
+     * @return void
+     */
+    public function test_code_attempts_are_limited_per_phone(): void
+    {
+        User::factory()->create(['phone' => '77001234567']);
+
+        foreach (range(1, 5) as $attempt) {
+            $this->post('/login', ['phone' => '77001234567', 'code' => '1111', '_auth' => 'login']);
+        }
+
+        $this->from('/')->post('/login', ['phone' => '77001234567', 'code' => '0000', '_auth' => 'login'])
+            ->assertRedirect('/')
+            ->assertSessionHasErrors('code');
+
+        $this->assertStringStartsWith('Слишком много попыток', session('errors')->first('code'));
+
+        $this->assertGuest();
+    }
 }

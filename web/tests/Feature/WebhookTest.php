@@ -63,7 +63,9 @@ class WebhookTest extends TestCase
      */
     public function test_sink_stores_call_and_checks_signature(): void
     {
-        $body = json_encode(['event' => 'booking.created', 'booking' => ['id' => 1]]);
+        $body = json_encode(['event' => 'booking.created', 'booking' => [
+            'id' => 1, 'client' => ['name' => 'Иван Петров', 'phone' => '77011234567'],
+        ]]);
 
         $this->call('POST', '/webhook-sink', [], [], [], [
             'CONTENT_TYPE' => 'application/json',
@@ -75,7 +77,12 @@ class WebhookTest extends TestCase
             'HTTP_X_SIGNATURE' => 'forged',
         ], $body)->assertUnauthorized();
 
-        $this->assertEquals([true, false], WebhookCall::orderBy('id')->pluck('signature_valid')->all());
-        $this->get('/webhooks')->assertOk()->assertSee('booking.created');
+        $this->assertSame(1, WebhookCall::count(), 'запрос с чужой подписью не сохраняется');
+        $this->get('/webhooks')
+            ->assertOk()
+            ->assertSee('booking.created')
+            ->assertDontSee('77011234567')
+            ->assertDontSee('Иван Петров')
+            ->assertSee('***67');
     }
 }
