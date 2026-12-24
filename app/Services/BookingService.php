@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Services;
+
+use App\Contracts\BookingManager;
+use App\Contracts\SlotProvider;
+use App\Events\BookingCancelled;
+use App\Events\BookingCreated;
+use App\Models\Booking;
+use App\Models\Schedule;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+final class BookingService implements BookingManager
+{
+    public function __construct(private readonly SlotProvider $slots) {}
+
+    public function book(Schedule $schedule, User $client, CarbonImmutable $startsAt): Booking
+    {
+        return DB::transaction(function () use ($schedule, $client, $startsAt) {
+            // Блокируем строку расписания: параллельные записи к одному администратору
+            // идут по очереди, и подсчёт свободных мест не устареет до вставки.
+            $schedule = Schedule::query()
+                ->with('workingDays')
+                ->lockForUpdate()
+                ->findOrFail($schedule->getKey());
+
+            $slot = $this->slots->find($schedule, $startsAt);
+
+            if (! $slot?->isAvailable()) {
+                throw ValidationException::withMessages(['starts_at' => 'Это время уже занято или недоступно.']);
+            }
+
+            $alreadyBooked = $schedule->bookings()->active()
+                ->where('starts_at', $startsAt)
+                ->whereBelongsTo($client, 'client')
+                ->exists();
+
+            if ($alreadyBooked) {
+                throw ValidationException::withMessages(['starts_at' => 'Вы уже записаны на это время.']);
+            }
+
+            $booking = $schedule->bookings()->create([
+                'user_id' => $client->getKey(),
+                'starts_at' => $startsAt,
+            ]);
+
+            BookingCreated::dispatch($booking);
+
+            return $booking;
+        });
+    }
+
+    /** После отмены запись перестаёт считаться в слоте — место освобождается. */
+    public function cancel(Booking $booking): void
+    {
+        if (! $booking->isCancellable()) {
+            throw ValidationException::withMessages(['booking' => 'Эту запись уже нельзя отменить.']);
+        }
+
+        $booking->update(['cancelled_at' => now()]);
+
+        BookingCancelled::dispatch($booking);
+    }
+}
